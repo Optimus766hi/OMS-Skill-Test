@@ -69,7 +69,7 @@ Sistem ini menggunakan pendekatan Clean Architecture untuk memisahkan logika bis
 
 ## 📚 API Documentation
 Dokumentasi lengkap mengenai endpoint, header, dan contoh request/response dapat diakses melalui tautan berikut:
-👉 [https://lunar-crater-838666.docs.buildwithfern.com/]
+👉 [https://documenter.getpostman.com/view/20402929/2sBXqMKLEA]
 
 ## 📊 Alur Sistem (System Flow)
 sequenceDiagram
