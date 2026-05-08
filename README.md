@@ -1,64 +1,91 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+📦 Order Management System (OMS) - Skill Test
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Manajemen Pesanan (OMS) tingkat perusahaan yang dibangun dengan Laravel 8, mengutamakan integritas data, efisiensi antrean (queue), dan skalabilitas arsitektur. Proyek ini diselesaikan sebagai bagian dari seleksi System Development Supervisor.
 
-## About Laravel
+## 🚀 Arsitektur Utama
+Sistem ini menggunakan pendekatan Clean Architecture untuk memisahkan logika bisnis dari infrastruktur:
+- Service Layer: Mengelola logika bisnis utama (validasi harga, perhitungan berat, dan koordinasi API).
+- Repository Pattern: Memisahkan logika kueri database untuk integritas data yang lebih baik.
+- Event-Driven Architecture: Menggunakan Laravel Events & Listeners untuk memproses tugas berat di latar belakang.
+- FIFO Inventory System: Sistem pelacakan stok fisik per unit (serialized) untuk akurasi nilai aset dan audit keuangan.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🗄️ Skema Database (ERD Highlights)
+- Orders: Header transaksi, shipping cost, dan total amount.
+- OrderItems: Snapshot produk (harga & nama) saat transaksi dibuat.
+- ProductStocks: Tabel header nilai aset dan jumlah total stok.
+- ProductStockDetails: Detail per unit fisik barang (item_code, status, unit_price).
+- ProductStockLogs: Audit trail lengkap untuk setiap pergerakan barang (In/Out).
+- OrderStatusHistories: Rekaman jejak waktu setiap perubahan status pesanan.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## ✨ Fitur Unggulan
+1.  Idempotency Key: Menjamin satu pesanan hanya diproses sekali meskipun klien mengirimkan permintaan ganda.
+2.  Atomic Transactions: Seluruh perubahan status (Order, Stok, Log) dibungkus dalam `DB::Transaction` untuk mencegah data "setengah matang".
+3.  FIFO Physical Stock Tracking: Stok dikurangi berdasarkan barang yang paling lama di gudang, lengkap dengan pencatatan `total_value` dan `unit_price`.
+4.  Automated Webhooks: Integrasi otomatis status pembayaran (Xendit simulasi) dan status pengiriman kurir.
+5.  Low Stock Alert: Notifikasi otomatis ke tim gudang via email saat stok produk menyentuh batas kritis (<= 10 unit).
+6.  Queue & Async Processing: Pengiriman email notifikasi dan request payment dijalankan secara asinkron agar API tetap responsif.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🛠️ Teknologi
+- Framework: Laravel 8
+- Database: MySQL 8.0
+- Queue Driver: Database / Redis
+- Integrasi API: FakeStore API (Product) & RajaOngkir/Komerce (Shipping)
 
-## Learning Laravel
+## ⚙️ Instalasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1.  Clone Repositori:
+	bash
+    	git clone [https://github.com/username/oms-skill-test.git](https://github.com/username/oms-skill-test.git)
+    	cd oms-skill-test
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2.  Instal Dependensi:
+    bash
+    composer install
+    
 
-## Laravel Sponsors
+3.  Konfigurasi Environment:
+    bash
+    cp .env.example .env
+    php artisan key:generate
+    
+    *Pastikan untuk mengisi database dan kredensial API eksternal di file `.env`.*
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+4.  Migrasi & Seeding:
+    bash
+    php artisan migrate --seed
+    
+    *Perintah ini akan membuat tabel dan mengisi stok awal (Product ID 1-5, masing-masing 50 unit) secara otomatis.*
 
-### Premium Partners
+5.  Jalankan Queue Worker:
+    PENTING: Agar notifikasi email dan request payment berjalan, jalankan:
+    bash
+    php artisan queue:work
+    
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+6.  Jalankan Server:
+    bash
+    php artisan serve
+    
 
-## Contributing
+## 📚 API Documentation
+Dokumentasi lengkap mengenai endpoint, header, dan contoh request/response dapat diakses melalui tautan berikut:
+👉 [https://lunar-crater-838666.docs.buildwithfern.com/]
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 📊 Alur Sistem (System Flow)
+sequenceDiagram
+    participant Client
+    participant API as Order Controller
+    participant Service as Order Service
+    participant DB as Database (Atomic)
+    participant Worker as Queue Worker
 
-## Code of Conduct
+    Client->>API: POST /api/orders (Idempotency Key)
+    API->>Service: processNewOrder()
+    Service->>DB: DB Transaction: Lock Stock FIFO
+    DB-->>Service: Success
+    Service->>Worker: Dispatch OrderCreated Event
+    Service-->>API: Return OrderResource (201)
+    API-->>Client: Success JSON
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+    Note over Worker: Background: Send Email & Generate Payment
+    
