@@ -35,8 +35,8 @@ Sistem ini menggunakan pendekatan Clean Architecture untuk memisahkan logika bis
 
 1.  Clone Repositori:
 	bash
-    	git clone [https://github.com/username/oms-skill-test.git](https://github.com/username/oms-skill-test.git)
-    	cd oms-skill-test
+    	git clone [https://github.com/Optimus766hi/OMS-Skill-Test.git](https://github.com/Optimus766hi/OMS-Skill-Test.git)
+    	cd OMS-Skill-Test
 
 2.  Instal Dependensi:
     bash
